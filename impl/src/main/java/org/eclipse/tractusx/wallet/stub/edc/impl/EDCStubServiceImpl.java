@@ -120,7 +120,7 @@ public class EDCStubServiceImpl implements EDCStubService {
 
     private static String createSTSWithoutScope(CreateCredentialWithoutScopeRequest withAccessTokenRequest, DidDocument selfDidDocument, Date expiryTime, String selfBpn, KeyPair selfKeyPair) throws ParseException {
         try {
-            String partnerDid = withAccessTokenRequest.getSignToken().getSubject();
+            String partnerDid = withAccessTokenRequest.getSignToken().getAudience();
             String accessToken = CommonUtils.cleanToken(withAccessTokenRequest.getSignToken().getToken());
             JWT jwt = JWTParser.parse(accessToken);
             JWTClaimsSet claimsSet = new JWTClaimsSet.Builder()
