@@ -210,6 +210,7 @@ public class EDCStubServiceImpl implements EDCStubService {
             }
             log.debug("self bpn ->{} and partner bpn ->{}", StringEscapeUtils.escapeJava(selfBpn), StringEscapeUtils.escapeJava(partnerBpn));
 
+
             //time config
             Date time = new Date();
             Date expiryTime = DateUtils.addMinutes(time, tokenSettings.tokenExpiryTime());
