@@ -75,17 +75,15 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public Optional<String> getBpnFromToken(String token) {
         JWTClaimsSet jwtClaimsSet = this.verifyTokenAndGetClaims(token);
-
-        String bpn = jwtClaimsSet.getClaimAsString(Constants.BPN);
-        if(StringUtils.isBlank(bpn)){
-            bpn = jwtClaimsSet.getClaimAsString(Constants.CAPITAL_BPN);
+        String did = jwtClaimsSet.getSubject();
+        if (StringUtils.isBlank(did)) {
+            did = CommonUtils.getSingleAudience(jwtClaimsSet);
         }
-        if (StringUtils.isBlank(bpn)) {
-            log.error("BPN not found in token claims: {}", jwtClaimsSet.toString());
+        if (StringUtils.isBlank(did)) {
+            log.error("DID not found in token claims: {}", jwtClaimsSet.toString());
             return Optional.empty();
-        }else{
-            return Optional.of(bpn);
         }
+        return Optional.of(CommonUtils.getBpnFromDid(did));
     }
 
     @Override
@@ -106,8 +104,8 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public TokenResponse createAccessTokenResponse(TokenRequest request, DidDocument didDocument) {
         try {
-            //here clientId will be BPN
-            KeyPair keyPair = keyService.getKeyPair(request.getClientId());
+            String did = CommonUtils.getDidWeb(walletStubSettings.didHost(), request.getClientId());
+            KeyPair keyPair = keyService.getKeyPair(did);
 
             //time config
             Date time = new Date();
@@ -119,7 +117,6 @@ public class TokenServiceImpl implements TokenService {
                     .jwtID(UUID.randomUUID().toString())
                     .audience(didDocument.getId())
                     .expirationTime(expiryTime)
-                    .claim(Constants.BPN, request.getClientId())
                     .issuer(didDocument.getId())
                     .notBeforeTime(time)
                     .subject(didDocument.getId())

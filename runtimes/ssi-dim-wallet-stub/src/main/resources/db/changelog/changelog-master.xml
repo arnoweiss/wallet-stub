@@ -28,4 +28,7 @@
     <include file="/db/changelog/changes/init.sql"/>
     <include file="/db/changelog/changes/add_vc_id_in_holder_credential_as_jwt.sql"/>
     <include file="/db/changelog/changes/add_holder_bpn_in_credential_table.sql"/>
+    <include file="/db/changelog/changes/add_did_pk_to_key_pair.xml"/>
+    <include file="/db/changelog/changes/rename_holder_bpn_to_holder_did.sql"/>
+    <include file="/db/changelog/changes/use_did_as_pk_in_did_document.sql"/>
 </databaseChangeLog>

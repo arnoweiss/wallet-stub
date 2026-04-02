@@ -38,6 +38,6 @@ public interface HolderCredentialRepository extends JpaRepository<HolderCredenti
     @Query("SELECT h FROM HolderCredentialEntity h WHERE h.key = :key")
     HolderCredentialEntity findByKey(@Param("key") String key);
 
-    @Query("SELECT h FROM HolderCredentialEntity h WHERE h.holderBpn = :holderBpn")
-    List<HolderCredentialEntity> getCredentialByHolderBpn(@Param("holderBpn") String holderBpn);
+    @Query("SELECT h FROM HolderCredentialEntity h WHERE h.holderDid = :holderDid")
+    List<HolderCredentialEntity> getCredentialByHolderDid(@Param("holderDid") String holderDid);
 }

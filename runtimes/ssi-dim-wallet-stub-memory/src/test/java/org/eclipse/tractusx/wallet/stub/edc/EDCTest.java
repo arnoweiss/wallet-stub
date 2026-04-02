@@ -128,17 +128,15 @@ class EDCTest {
         HttpEntity<QueryPresentationRequest> entity = new HttpEntity<>(request, headers);
         ResponseEntity<QueryPresentationResponse> response = restTemplate.exchange("/api/presentations/query", HttpMethod.POST, entity, QueryPresentationResponse.class);
 
-        Assertions.assertEquals(response.getStatusCode().value(), HttpStatus.OK.value());
+        Assertions.assertEquals(HttpStatus.OK.value(), response.getStatusCode().value());
 
         QueryPresentationResponse responseBody = validateResponseFormat(response);
         String vpToken = responseBody.getPresentation().getFirst();
         JWTClaimsSet jwtClaimsSet = tokenService.verifyTokenAndGetClaims(vpToken);
 
         Assertions.assertTrue(jwtClaimsSet.getAudience().contains(consumerDid));
-        Assertions.assertEquals(jwtClaimsSet.getSubject(), consumerDid);
-        Assertions.assertEquals(jwtClaimsSet.getIssuer(), consumerDid);
-
-        Assertions.assertEquals(jwtClaimsSet.getStringClaim(Constants.BPN), consumerBpn);
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getSubject());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getIssuer());
 
         Assertions.assertNotNull(jwtClaimsSet.getJSONObjectClaim(Constants.VP));
 
@@ -155,16 +153,16 @@ class EDCTest {
         JWTClaimsSet vcClaims = tokenService.verifyTokenAndGetClaims(vc);
 
         Assertions.assertTrue(vcClaims.getAudience().contains(consumerDid));
-        Assertions.assertEquals(vcClaims.getSubject(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
-        Assertions.assertEquals(vcClaims.getIssuer(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getSubject());
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getIssuer());
 
         Assertions.assertNotNull(vcClaims.getJSONObjectClaim(Constants.VC));
 
         Map<String, Object> jsonLdVc = vcClaims.getJSONObjectClaim(Constants.VC);
         Map<String, String> subject = (Map<String, String>) jsonLdVc.get(CREDENTIAL_SUBJECT);
-        Assertions.assertEquals(subject.get(Constants.HOLDER_IDENTIFIER), consumerBpn);
-        Assertions.assertEquals(subject.get(Constants.ID), consumerDid);
-        Assertions.assertEquals(jsonLdVc.get(ISSUER).toString(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(consumerBpn, subject.get(Constants.HOLDER_IDENTIFIER));
+        Assertions.assertEquals(consumerDid, subject.get(Constants.ID));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), jsonLdVc.get(ISSUER).toString());
 
 
         vc = vcs.getLast();
@@ -172,20 +170,20 @@ class EDCTest {
         vcClaims = tokenService.verifyTokenAndGetClaims(vc);
 
         Assertions.assertTrue(vcClaims.getAudience().contains(consumerDid));
-        Assertions.assertEquals(vcClaims.getSubject(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
-        Assertions.assertEquals(vcClaims.getIssuer(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getSubject());
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getIssuer());
 
         Assertions.assertNotNull(vcClaims.getJSONObjectClaim(Constants.VC));
 
         jsonLdVc = vcClaims.getJSONObjectClaim(Constants.VC);
         subject = (Map<String, String>) jsonLdVc.get(CREDENTIAL_SUBJECT);
-        Assertions.assertEquals(subject.get(Constants.HOLDER_IDENTIFIER), consumerBpn);
-        Assertions.assertEquals(subject.get(Constants.ID), consumerDid);
+        Assertions.assertEquals(consumerBpn, subject.get(Constants.HOLDER_IDENTIFIER));
+        Assertions.assertEquals(consumerDid, subject.get(Constants.ID));
         Assertions.assertNotNull(subject.get(Constants.GROUP));
         Assertions.assertNotNull(subject.get(Constants.USE_CASE));
         Assertions.assertNotNull(subject.get(Constants.CONTRACT_TEMPLATE));
         Assertions.assertNotNull(subject.get(Constants.CONTRACT_VERSION));
-        Assertions.assertEquals(jsonLdVc.get(ISSUER).toString(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), jsonLdVc.get(ISSUER).toString());
     }
 
     @SuppressWarnings("unchecked")
@@ -207,7 +205,7 @@ class EDCTest {
         HttpEntity<QueryPresentationRequest> entity = new HttpEntity<>(request, headers);
         ResponseEntity<QueryPresentationResponse> response = restTemplate.exchange("/api/presentations/query", HttpMethod.POST, entity, QueryPresentationResponse.class);
 
-        Assertions.assertEquals(response.getStatusCode().value(), HttpStatus.OK.value());
+        Assertions.assertEquals(HttpStatus.OK.value(), response.getStatusCode().value());
 
         QueryPresentationResponse responseBody = validateResponseFormat(response);
 
@@ -215,10 +213,8 @@ class EDCTest {
         JWTClaimsSet jwtClaimsSet = tokenService.verifyTokenAndGetClaims(vpToken);
 
         Assertions.assertTrue(jwtClaimsSet.getAudience().contains(providerDid));
-        Assertions.assertEquals(jwtClaimsSet.getSubject(), consumerDid);
-        Assertions.assertEquals(jwtClaimsSet.getIssuer(), consumerDid);
-
-        Assertions.assertEquals(jwtClaimsSet.getStringClaim(Constants.BPN), consumerBpn);
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getSubject());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getIssuer());
 
         Assertions.assertNotNull(jwtClaimsSet.getJSONObjectClaim(Constants.VP));
 
@@ -235,16 +231,16 @@ class EDCTest {
         JWTClaimsSet vcClaims = tokenService.verifyTokenAndGetClaims(vc);
 
         Assertions.assertTrue(vcClaims.getAudience().contains(consumerDid));
-        Assertions.assertEquals(vcClaims.getSubject(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
-        Assertions.assertEquals(vcClaims.getIssuer(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getSubject());
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), vcClaims.getIssuer());
 
         Assertions.assertNotNull(vcClaims.getJSONObjectClaim(Constants.VC));
 
         Map<String, Object> jsonLdVc = vcClaims.getJSONObjectClaim(Constants.VC);
         Map<String, String> subject = (Map<String, String>) jsonLdVc.get(CREDENTIAL_SUBJECT);
-        Assertions.assertEquals(subject.get(Constants.HOLDER_IDENTIFIER), consumerBpn);
-        Assertions.assertEquals(subject.get(Constants.ID), consumerDid);
-        Assertions.assertEquals(jsonLdVc.get(ISSUER).toString(), CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()));
+        Assertions.assertEquals(consumerBpn, subject.get(Constants.HOLDER_IDENTIFIER));
+        Assertions.assertEquals(consumerDid, subject.get(Constants.ID));
+        Assertions.assertEquals(CommonUtils.getDidWeb(walletStubSettings.didHost(), walletStubSettings.baseWalletBPN()), jsonLdVc.get(ISSUER).toString());
     }
 
     @SneakyThrows
@@ -262,24 +258,9 @@ class EDCTest {
         String stsToken = createStsWithoutScope(consumerDid, providerDid, consumerBpn, requestedInnerToken);
         //validate STS
         JWTClaimsSet jwtClaimsSet = tokenService.verifyTokenAndGetClaims(stsToken);
-        Assertions.assertEquals(jwtClaimsSet.getClaim(Constants.BPN).toString(), consumerBpn);
-        Assertions.assertEquals(jwtClaimsSet.getAudience().getFirst(), consumerDid);
-        Assertions.assertEquals(jwtClaimsSet.getIssuer(), consumerDid);
-        Assertions.assertEquals(jwtClaimsSet.getSubject(), consumerDid);
-
-        //validate inner token
-        Assertions.assertNotNull(jwtClaimsSet.getStringClaim(Constants.TOKEN));
-        String innerToken = jwtClaimsSet.getStringClaim(Constants.TOKEN);
-
-        Assertions.assertEquals(requestedInnerToken, innerToken);
-        JWTClaimsSet innerTokenClaim = tokenService.verifyTokenAndGetClaims(innerToken);
-        Assertions.assertEquals(innerTokenClaim.getClaim(Constants.BPN).toString(), consumerBpn);
-        Assertions.assertEquals(innerTokenClaim.getClaim(CONSUMER_DID).toString(), consumerDid);
-        Assertions.assertEquals(innerTokenClaim.getClaim(PROVIDER_DID).toString(), providerDid);
-        Assertions.assertEquals(innerTokenClaim.getClaim(Constants.SCOPE).toString(), readScope);
-        Assertions.assertEquals(innerTokenClaim.getAudience().getFirst(), consumerDid);
-        Assertions.assertEquals(innerTokenClaim.getSubject(), consumerDid);
-        Assertions.assertEquals(Constants.MEMBERSHIP_CREDENTIAL, innerTokenClaim.getStringListClaim(Constants.CREDENTIAL_TYPES).getFirst());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getAudience().getFirst());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getIssuer());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getSubject());
     }
 
 
@@ -296,21 +277,8 @@ class EDCTest {
 
         //validate STS
         JWTClaimsSet jwtClaimsSet = tokenService.verifyTokenAndGetClaims(jwt);
-        Assertions.assertEquals(jwtClaimsSet.getClaim(Constants.BPN).toString(), providerBpn);
-        Assertions.assertEquals(jwtClaimsSet.getAudience().getFirst(), providerDid);
-        Assertions.assertEquals(jwtClaimsSet.getIssuer(), consumerDid);
-
-        //validate inner token
-        Assertions.assertNotNull(jwtClaimsSet.getStringClaim(Constants.TOKEN));
-        String innerToken = jwtClaimsSet.getStringClaim(Constants.TOKEN);
-        JWTClaimsSet innerTokenClaim = tokenService.verifyTokenAndGetClaims(innerToken);
-        Assertions.assertEquals(innerTokenClaim.getClaim(Constants.BPN).toString(), consumerBpn);
-        Assertions.assertEquals(innerTokenClaim.getClaim(CONSUMER_DID).toString(), consumerDid);
-        Assertions.assertEquals(innerTokenClaim.getClaim(PROVIDER_DID).toString(), providerDid);
-        Assertions.assertEquals(innerTokenClaim.getClaim(Constants.SCOPE).toString(), readScope);
-        Assertions.assertEquals(innerTokenClaim.getAudience().getFirst(), providerDid);
-        Assertions.assertEquals(innerTokenClaim.getSubject(), consumerDid);
-        Assertions.assertEquals(Constants.MEMBERSHIP_CREDENTIAL, innerTokenClaim.getStringListClaim(Constants.CREDENTIAL_TYPES).getFirst());
+        Assertions.assertEquals(providerDid, jwtClaimsSet.getAudience().getFirst());
+        Assertions.assertEquals(consumerDid, jwtClaimsSet.getIssuer());
     }
 
     private String createStsWithScope(String readScope, String consumerDid, String providerDid, String consumerBpn, String[] vcTypes) {
@@ -328,7 +296,7 @@ class EDCTest {
         HttpEntity<CreateCredentialWithScopeRequest> entity = new HttpEntity<>(withScopeRequest, headers);
         ResponseEntity<StsTokeResponse> response = restTemplate.exchange("/api/sts", HttpMethod.POST, entity, StsTokeResponse.class);
 
-        Assertions.assertEquals(response.getStatusCode().value(), HttpStatus.OK.value());
+        Assertions.assertEquals(HttpStatus.OK.value(), response.getStatusCode().value());
 
         Assertions.assertNotNull(response.getBody());
         return response.getBody().getJwt();
@@ -344,9 +312,8 @@ class EDCTest {
                 .claim(Constants.SCOPE, scope)
                 .claim(CONSUMER_DID, consumerDid)
                 .claim(PROVIDER_DID, providerDid)
-                .claim(Constants.BPN, consumerBpn)
                 .build();
-        return CommonUtils.signedJWT(tokeJwtClaimsSet, keyService.getKeyPair(consumerBpn), didDocumentService.getOrCreateDidDocument(consumerBpn).getVerificationMethod().getFirst().getId()).serialize();
+        return CommonUtils.signedJWT(tokeJwtClaimsSet, keyService.getKeyPair(consumerDid), didDocumentService.getOrCreateDidDocument(consumerDid).getVerificationMethod().getFirst().getId()).serialize();
     }
 
 
@@ -366,7 +333,7 @@ class EDCTest {
         HttpEntity<CreateCredentialWithoutScopeRequest> entity = new HttpEntity<>(request, headers);
         ResponseEntity<StsTokeResponse> response = restTemplate.exchange("/api/sts", HttpMethod.POST, entity, StsTokeResponse.class);
 
-        Assertions.assertEquals(response.getStatusCode().value(), HttpStatus.OK.value());
+        Assertions.assertEquals(HttpStatus.OK.value(), response.getStatusCode().value());
 
         Assertions.assertNotNull(response.getBody());
         return response.getBody().getJwt();

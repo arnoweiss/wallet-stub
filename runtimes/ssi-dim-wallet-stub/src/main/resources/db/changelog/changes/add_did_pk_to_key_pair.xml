@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ /********************************************************************************
+  ~  Copyright (c) 2025 Contributors to the Eclipse Foundation
+  ~
+  ~  See the NOTICE file(s) distributed with this work for additional
+  ~  information regarding copyright ownership.
+  ~
+  ~  This program and the accompanying materials are made available under the
+  ~  terms of the Apache License, Version 2.0 which is available at
+  ~  https://www.apache.org/licenses/LICENSE-2.0.
+  ~
+  ~  Unless required by applicable law or agreed to in writing, software
+  ~  distributed under the License is distributed on an "AS IS" BASIS, WITHOUT
+  ~  WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the
+  ~  License for the specific language governing permissions and limitations
+  ~  under the License.
+  ~
+  ~  SPDX-License-Identifier: Apache-2.0
+  ~ ********************************************************************************/
+  -->
+
+<databaseChangeLog
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.8.xsd">
+
+    <changeSet id="arnoweiss:1" author="arnoweiss">
+        <addColumn tableName="key_pair">
+            <column name="did" type="VARCHAR(255)" defaultValue="">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <dropPrimaryKey tableName="key_pair"/>
+        <addPrimaryKey tableName="key_pair" columnNames="did" constraintName="key_pair_pkey"/>
+        <dropNotNullConstraint tableName="key_pair" columnName="bpn" columnDataType="VARCHAR(255)"/>
+        <rollback>
+            <addNotNullConstraint tableName="key_pair" columnName="bpn" columnDataType="VARCHAR(255)"/>
+            <dropPrimaryKey tableName="key_pair"/>
+            <addPrimaryKey tableName="key_pair" columnNames="bpn" constraintName="key_pair_pkey"/>
+            <dropColumn tableName="key_pair" columnName="did"/>
+        </rollback>
+    </changeSet>
+
+</databaseChangeLog>
