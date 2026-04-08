@@ -106,7 +106,7 @@ public class EDCStubServiceImpl implements EDCStubService {
         }
     }
 
-    private static String createSTSWithoutScope(CreateCredentialWithoutScopeRequest withAccessTokenRequest, DidDocument selfDidDocument, Date expiryTime, KeyPair selfKeyPair) throws ParseException {
+    private static String createSTSWithoutScope(CreateCredentialWithoutScopeRequest withAccessTokenRequest, DidDocument selfDidDocument, Date time, Date expiryTime, KeyPair selfKeyPair) throws ParseException {
         try {
             String partnerDid = withAccessTokenRequest.getSignToken().getAudience();
             String accessToken = CommonUtils.cleanToken(withAccessTokenRequest.getSignToken().getToken());
@@ -116,6 +116,7 @@ public class EDCStubServiceImpl implements EDCStubService {
                     .audience(partnerDid)
                     .subject(selfDidDocument.getId())
                     .expirationTime(expiryTime)
+                    .issueTime(time)
                     .claim(Constants.TOKEN, accessToken).build();
             SignedJWT signedJWT = CommonUtils.signedJWT(claimsSet, selfKeyPair, selfDidDocument.getVerificationMethod().getFirst().getId());
             String serialize = signedJWT.serialize();
@@ -128,7 +129,7 @@ public class EDCStubServiceImpl implements EDCStubService {
         }
     }
 
-    private static String createSTSWithScope(CreateCredentialWithScopeRequest withScopeRequest, DidDocument selfDidDocument, Date expiryTime, KeyPair selfKeyPair) {
+    private static String createSTSWithScope(CreateCredentialWithScopeRequest withScopeRequest, DidDocument selfDidDocument, Date now, Date expiryTime, KeyPair selfKeyPair) {
         try {
             String consumerDid = withScopeRequest.getGrantAccess().getConsumerDid();
             String providerDid = withScopeRequest.getGrantAccess().getProviderDid();
@@ -139,7 +140,7 @@ public class EDCStubServiceImpl implements EDCStubService {
                     .audience(providerDid)
                     .subject(selfDidDocument.getId())
                     .expirationTime(expiryTime)
-                    .issueTime(Date.from(Instant.now()))
+                    .issueTime(now)
                     .claim(Constants.CREDENTIAL_TYPES, withScopeRequest.getGrantAccess().getCredentialTypes())
                     .claim(Constants.SCOPE, withScopeRequest.getGrantAccess().getScope())
                     .claim("consumerDid", consumerDid)
@@ -201,9 +202,9 @@ public class EDCStubServiceImpl implements EDCStubService {
             Date expiryTime = DateUtils.addMinutes(time, tokenSettings.tokenExpiryTime());
 
             if (withScope) {
-                return createSTSWithScope(withScopeRequest, selfDidDocument, expiryTime, selfKeyPair);
+                return createSTSWithScope(withScopeRequest, selfDidDocument, time, expiryTime, selfKeyPair);
             } else {
-                return createSTSWithoutScope(withAccessTokenRequest, selfDidDocument, expiryTime, selfKeyPair);
+                return createSTSWithoutScope(withAccessTokenRequest, selfDidDocument, time, expiryTime, selfKeyPair);
             }
         } catch (ParseStubException | IllegalArgumentException | InternalErrorException e) {
             throw e;
@@ -224,16 +225,16 @@ public class EDCStubServiceImpl implements EDCStubService {
 
             Set<String> requestedTypes = validateRequestedVcAndScope(request);
 
-            KeyPair issuerKeypair = keyService.getKeyPair(callerDid);
+            KeyPair issuerKeypair = keyService.getKeyPair(audience);
 
-            DidDocument issuerDidDocument = didDocumentService.getOrCreateDidDocument(callerDid);
+            DidDocument issuerDidDocument = didDocumentService.getOrCreateDidDocument(audience);
 
 
             log.debug("Requested VC -> types : {}, caller did ->{}", StringEscapeUtils.escapeJava(StringUtils.join(requestedTypes, ",")), StringEscapeUtils.escapeJava(callerDid));
 
             // here we will create request VC if not already issued
             // in a real world scenario it will give error if requested VC not issued to holder
-            List<String> vsAsJwt = requestedTypes.stream().map(type -> credentialService.getVerifiableCredentialByHolderDidAndTypeAsJwt(callerDid, type).getRight()).toList();
+            List<String> vsAsJwt = requestedTypes.stream().map(type -> credentialService.getVerifiableCredentialByHolderDidAndTypeAsJwt(audience, type).getRight()).toList();
 
             // create VP as JsonLD
             // time config
@@ -253,11 +254,11 @@ public class EDCStubServiceImpl implements EDCStubService {
             JWTClaimsSet accessTokenBody = new JWTClaimsSet.Builder()
                     .issueTime(time)
                     .jwtID(UUID.randomUUID().toString())
-                    .audience(audience)
+                    .audience(callerDid)
                     .expirationTime(expiryTime)
                     .claim(Constants.VP, vp)
-                    .issuer(callerDid)
-                    .subject(callerDid)
+                    .issuer(audience)
+                    .subject(audience)
                     .build();
 
             //sign token

@@ -359,32 +359,6 @@ class TokenServiceTest {
         assertEquals(did, result.getIssuer());
     }
 
-    // -------------------------------------------------------------------------
-    // getBpnFromToken
-    // -------------------------------------------------------------------------
-
-    @Test
-    void getBpnFromToken_shouldExtractBpn() {
-        String did = "did:web:example.com:BPNL00000001CRHK";
-        String expectedBpn = "BPNL00000001CRHK";
-        KeyPair keyPair = DeterministicECKeyPairGenerator.createKeyPair("BPNL00000001CRHK", "test");
-        String keyId = "key-1";
-        DidDocument didDocument = buildDidDocument(did, keyId, keyPair);
-
-        when(restTemplate.getForObject(eq(didToUrl(did)), eq(DidDocument.class)))
-                .thenReturn(didDocument);
-
-        JWTClaimsSet claims = new JWTClaimsSet.Builder()
-                .issuer(did)
-                .subject(did)
-                .build();
-        SignedJWT signedJWT = createSignedJWT(claims, keyPair, did + "#" + keyId);
-
-        Optional<String> result = tokenService.getBpnFromToken(signedJWT.serialize());
-
-        assertTrue(result.isPresent());
-        assertEquals(expectedBpn, result.get());
-    }
 
     // -------------------------------------------------------------------------
     // createAccessTokenResponse

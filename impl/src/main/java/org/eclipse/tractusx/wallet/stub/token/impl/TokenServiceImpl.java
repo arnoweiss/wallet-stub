@@ -70,22 +70,6 @@ public class TokenServiceImpl implements TokenService {
 
     private final WalletStubSettings walletStubSettings;
 
-
-    @SneakyThrows
-    @Override
-    public Optional<String> getBpnFromToken(String token) {
-        JWTClaimsSet jwtClaimsSet = this.verifyTokenAndGetClaims(token);
-        String did = jwtClaimsSet.getSubject();
-        if (StringUtils.isBlank(did)) {
-            did = CommonUtils.getSingleAudience(jwtClaimsSet);
-        }
-        if (StringUtils.isBlank(did)) {
-            log.error("DID not found in token claims: {}", jwtClaimsSet.toString());
-            return Optional.empty();
-        }
-        return Optional.of(CommonUtils.getBpnFromDid(did));
-    }
-
     @Override
     public JWTClaimsSet verifyTokenAndGetClaims(String token) {
         try {
